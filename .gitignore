@@ -1,0 +1,32 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Environment variables & Secrets
+.env
+.env.local
+*.key
+*.pem
+
+# VeritasDuo Artifacts, Cache & Databases
+*.log
+veritasduo_ledger.db
+reports_output/
+.veritas_cache/
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Distribution / packaging
+dist/
+build/
+*.egg-info/
