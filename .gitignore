@@ -1,0 +1,8 @@
+pycache/
+.py[cod]
+.venv/
+.env
+veritas-workspace/
+reports/
+.log
+.DS_Store
