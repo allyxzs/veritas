@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>VeritasDuo Report — VD-99A9A628</title>
+<style>
+  body { background: #0f172a; color: #f8fafc; font-family: 'Segoe UI', system-ui, sans-serif; margin: 2rem; }
+  .container { max-width: 980px; margin: auto; }
+  .header { background: #1e293b; padding: 1.5rem; border-radius: 12px; border-left: 6px solid #6366f1; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 1.5rem; }
+  .card { background: #1e293b; padding: 1.25rem; border-radius: 10px; }
+  .alpha { border-top: 4px solid #38bdf8; }
+  .beta { border-top: 4px solid #f43f5e; }
+  .score { font-size: 2rem; font-weight: bold; color: #38bdf8; }
+  code { background: #090d16; padding: 2px 6px; border-radius: 4px; color: #a5b4fc; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>⚖️ VERITASDUO v2.0 — Relatório de Consenso Dual-Core</h1>
+    <p><strong>ID:</strong> <code>VD-99A9A628</code> | <strong>Alvo:</strong> <code>examples/target_audit.py</code></p>
+    <p><strong>Trust Score Final:</strong> <span class="score">30/100</span> — <code>COMPROMISED_OR_UNTRUSTED</code></p>
+    <p><small>Assinatura SHA-256: <code>9d56f63fe9dad5364a8fb649d55c34ab8ae85a3909b98dd1051f8bd5170a2148</code></small></p>
+  </div>
+  <div class="grid">
+    <div class="card alpha">
+      <h2>🔵 Veritas-Inquisitor (Core Alpha)</h2>
+      <p><strong>Score Alpha:</strong> 66/100</p>
+      <p>Analisadas 20 linhas e 1 funções.</p>
+      <ul><li><strong>[LOW] TYPE_SAFETY:</strong> Função 'insecure_pipeline' sem anotação de tipo de retorno. <em>(Linha 10)</em></li><li><strong>[MEDIUM] STATE_MUTATION:</strong> Mutação de estado via 'global' compromete concorrência e determinismo. <em>(Linha 11)</em></li><li><strong>[HIGH] ERROR_HANDLING:</strong> Captura de exceção genérica ('except:') oculta falhas reais e dificulta auditoria. <em>(Linha 19)</em></li></ul>
+    </div>
+    <div class="card beta">
+      <h2>🔴 Veritas-Advocatus (Core Beta)</h2>
+      <p><strong>Score Beta:</strong> 0/100</p>
+      <p>Entropia de Shannon medida em 5.074 bits/char com 5 alertas de segurança.</p>
+      <ul><li><strong>[CRITICAL] SECURITY_VULN:</strong> Credencial ou segredo hardcoded diretamente no código-fonte. <em>(Linha 6: SECRET_TOKEN = "ghp_99887766554433221100abcdef123456")</em></li><li><strong>[MEDIUM] SECURITY_VULN:</strong> Uso de algoritmo de hash criptograficamente fraco (MD5/SHA1). <em>(Linha 14: weak_hash = hashlib.md5(user_input.encode()).hexdigest())</em></li><li><strong>[HIGH] SECURITY_VULN:</strong> Verificação de certificado SSL/TLS desativada ('verify=False') — risco de Man-in-the-Middle (MitM). <em>(Linha 15: res = requests.get("https://internal.example.com/data", veri)</em></li><li><strong>[CRITICAL] SECURITY_VULN:</strong> Execução dinâmica via 'eval()' detectada — vetor clássico de Remote Code Execution (RCE). <em>(Linha 16: output = eval(user_input))</em></li><li><strong>[CRITICAL] SECURITY_VULN:</strong> Chamada de subprocesso com 'shell=True' — vulnerável a Command Injection no sistema operacional. <em>(Linha 17: subprocess.Popen(command, shell=True))</em></li></ul>
+    </div>
+  </div>
+</div>
+</body>
+</html>
