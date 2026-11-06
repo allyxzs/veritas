@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "veritasduo"
-version = "3.0.0"
-description = "VeritasTria (Unus + Duo + Arbitrator): Autonomous Dual-Core Verification, Adversarial Red-Team & Cryptographic Audit Agent"
+version = "3.5.0"
+description = "VeritasTria v3.5 (Unus + Duo + Arbitrator + DualBrain): Autonomous Verification, Self-Healing SAST, Adversarial Red-Team & Cryptographic Audit Agent"
 readme = "README.md"
 license = {text = "MIT"}
 requires-python = ">=3.10"

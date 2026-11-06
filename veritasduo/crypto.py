@@ -8,7 +8,7 @@ from typing import List, Optional
 class CryptoLedger:
     """
     Cryptographic Provenance Engine.
-    Generates SHA-256 Merkle Trees and HMAC signatures for every agent decision.
+    Generates SHA-256 Merkle Trees, Proof-of-Verification paths, and HMAC signatures.
     """
 
     @staticmethod

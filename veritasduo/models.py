@@ -6,6 +6,7 @@ from typing import Any, Dict, List
 
 class VerdictStatus(str, Enum):
     VERIFIED = "VERIFIED"
+    HEALED = "HEALED"
     REJECTED = "REJECTED"
     QUARANTINED = "QUARANTINED"
     CONDITIONAL = "CONDITIONAL"
@@ -59,6 +60,7 @@ class VerificationReport:
     verified_claims_ratio: float
     auditor_notes: str
     findings: List[SecurityFinding] = field(default_factory=list)
+    ast_valid: bool = True
 
     def to_dict(self) -> Dict[str, Any]:
         data = asdict(self)
@@ -76,6 +78,7 @@ class ArbitrationVerdict:
     verification: VerificationReport
     merkle_root: str
     hmac_signature: str
+    healed: bool = False
     timestamp: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
 
     def model_dump(self) -> Dict[str, Any]:
@@ -84,9 +87,13 @@ class ArbitrationVerdict:
             "status": self.status.value,
             "consensus_score": self.consensus_score,
             "final_output": self.final_output,
+            "healed": self.healed,
             "proposal": self.proposal.to_dict(),
             "verification": self.verification.to_dict(),
             "merkle_root": self.merkle_root,
             "hmac_signature": self.hmac_signature,
             "timestamp": self.timestamp,
         }
+
+    def to_dict(self) -> Dict[str, Any]:
+        return self.model_dump()

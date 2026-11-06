@@ -1,7 +1,7 @@
 FROM python:3.11-slim
 
 LABEL maintainer="allyxzs"
-LABEL description="VeritasTria v3.0 - Autonomous Dual-Core Verification & Security Agent"
+LABEL description="VeritasTria v3.5 - Autonomous Dual-Brain Verification & Security Agent"
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \

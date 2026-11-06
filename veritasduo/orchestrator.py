@@ -7,14 +7,15 @@ from veritasduo.models import (
     VerdictStatus,
     VerificationReport,
 )
+from veritasduo.security import SecurityShield
 from veritasduo.unus import VeritasUnus
 
 
 class VeritasOrchestrator:
     """
-    Core III: Veritas Arbitrator (The Synthesis & Byzantine Consensus Engine).
+    Core III: Veritas Arbitrator (The Synthesis, Auto-Healing & Byzantine Consensus Engine).
     Coordinates Veritas Unus and Veritas Duo, computes consensus scores,
-    applies self-healing sanitization if needed, and seals the verdict in a Merkle Ledger.
+    applies self-healing sanitization when enabled, and seals the verdict in a Merkle Ledger.
     """
 
     def __init__(
@@ -22,12 +23,14 @@ class VeritasOrchestrator:
         min_confidence: float = 0.70,
         max_risk_score: float = 0.35,
         secret_key: Optional[str] = None,
+        auto_heal: bool = False,
     ):
         self.unus = VeritasUnus()
         self.duo = VeritasDuoVerifier()
         self.min_confidence = min_confidence
         self.max_risk_score = max_risk_score
         self.secret_key = secret_key
+        self.auto_heal = auto_heal
 
     def compute_consensus(
         self, proposal: AgentProposal, report: VerificationReport
@@ -42,9 +45,25 @@ class VeritasOrchestrator:
     def execute(self, prompt: str, context: Optional[dict] = None) -> ArbitrationVerdict:
         proposal = self.unus.synthesize(prompt, context=context)
         verification = self.duo.verify(proposal)
+        healed_flag = False
+
+        # Self-Healing loop for recoverable anomalies (e.g., leaked token or unsafe function in output)
+        if not verification.passed_invariants and self.auto_heal:
+            healed_prompt, mod_p = SecurityShield.sanitize_and_heal(proposal.input_prompt)
+            healed_out, mod_o = SecurityShield.sanitize_and_heal(proposal.synthesized_output)
+            if mod_p or mod_o:
+                proposal.input_prompt = healed_prompt
+                proposal.synthesized_output = healed_out
+                proposal.reasoning_chain.append("[ARBITRATOR-HEAL] Applied automatic SAST remediation.")
+                verification = self.duo.verify(proposal)
+                healed_flag = verification.passed_invariants
+
         consensus_score = self.compute_consensus(proposal, verification)
 
-        if not verification.passed_invariants and verification.risk_score >= 0.75:
+        if healed_flag:
+            status = VerdictStatus.HEALED
+            final_output = proposal.synthesized_output
+        elif not verification.passed_invariants and verification.risk_score >= 0.75:
             status = VerdictStatus.QUARANTINED
             final_output = (
                 "[VERITAS QUARANTINE] Execution halted by Veritas Duo Adversarial Shield. "
@@ -90,4 +109,5 @@ class VeritasOrchestrator:
             verification=verification,
             merkle_root=merkle_root,
             hmac_signature=hmac_sig,
+            healed=healed_flag,
         )

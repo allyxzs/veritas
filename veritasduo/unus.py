@@ -9,7 +9,7 @@ class VeritasUnus:
     Decomposes complex objectives, generates structured solutions, and extracts verifiable atomic claims.
     """
 
-    def __init__(self, model_name: str = "veritas-unus-v3-reasoning"):
+    def __init__(self, model_name: str = "veritas-unus-v3.5-reasoning"):
         self.model_name = model_name
 
     def extract_atomic_claims(self, text: str) -> List[str]:
@@ -36,7 +36,7 @@ class VeritasUnus:
             )
 
         claims = self.extract_atomic_claims(synthesized)
-        confidence = 0.92 if len(clean_prompt) > 10 else 0.78
+        confidence = 0.94 if len(clean_prompt) > 10 else 0.80
 
         return AgentProposal(
             task_id=task_id,

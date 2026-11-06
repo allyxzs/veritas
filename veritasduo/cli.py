@@ -2,15 +2,16 @@ import argparse
 import json
 import sys
 from veritasduo.orchestrator import VeritasOrchestrator
+from veritasduo.reporting import AuditDashboardGenerator
 
 
 def render_verdict(verdict) -> None:
     border = "=" * 78
     print(border)
-    print("  VERITASTRIA v3.0 — DUAL-CORE VERIFICATION & CRYPTOGRAPHIC AUDIT LEDGER")
+    print("  VERITASTRIA v3.5 — DUAL-BRAIN VERIFICATION & CRYPTOGRAPHIC AUDIT LEDGER")
     print(border)
     print(f"  Task ID         : {verdict.task_id}")
-    print(f"  Verdict Status  : [{verdict.status.value}]")
+    print(f"  Verdict Status  : [{verdict.status.value}] (Healed: {verdict.healed})")
     print(f"  Consensus Score : {verdict.consensus_score:.2%}")
     print(f"  Unus Confidence : {verdict.proposal.confidence_score:.2f}")
     print(f"  Duo Risk Score  : {verdict.verification.risk_score:.2f}")
@@ -33,7 +34,7 @@ def render_verdict(verdict) -> None:
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(
         prog="veritas",
-        description="VeritasTria (Unus + Duo): Dual-Core AI Verification & Security Agent",
+        description="VeritasTria v3.5 (Unus + Duo + DualBrain): Autonomous AI Verification & Security Agent",
     )
     parser.add_argument(
         "prompt",
@@ -46,10 +47,26 @@ def main(argv=None) -> int:
         action="store_true",
         help="Output raw cryptographic verdict in JSON format.",
     )
+    parser.add_argument(
+        "--heal",
+        action="store_true",
+        help="Enable Self-Healing SAST auto-remediation for recoverable anomalies.",
+    )
+    parser.add_argument(
+        "--report",
+        action="store_true",
+        help="Generate HTML & JSON executive audit reports inside reports_output/.",
+    )
     args = parser.parse_args(argv)
 
-    orchestrator = VeritasOrchestrator()
+    orchestrator = VeritasOrchestrator(auto_heal=args.heal)
     verdict = orchestrator.execute(args.prompt)
+
+    if args.report:
+        html_path = AuditDashboardGenerator.export_html(verdict)
+        json_path = AuditDashboardGenerator.export_json(verdict)
+        if not args.json:
+            print(f"[+] Executive Audit Reports saved to: {html_path} & {json_path}")
 
     if args.json:
         print(json.dumps(verdict.model_dump(), indent=2))

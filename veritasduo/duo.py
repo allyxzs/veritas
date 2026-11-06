@@ -5,8 +5,8 @@ from veritasduo.security import SecurityShield
 class VeritasDuoVerifier:
     """
     Core II: Veritas Duo (The Antithesis / Adversarial Red-Team Verifier).
-    Audits Veritas Unus proposals for security vulnerabilities, logical contradictions,
-    hallucination markers, and epistemic uncertainty.
+    Audits Veritas Unus proposals for security vulnerabilities, AST code anomalies,
+    logical contradictions, hallucination markers, and epistemic uncertainty.
     """
 
     HALLUCINATION_MARKERS = [
@@ -19,6 +19,12 @@ class VeritasDuoVerifier:
     def verify(self, proposal: AgentProposal) -> VerificationReport:
         combined_surface = f"{proposal.input_prompt}\n{proposal.synthesized_output}"
         findings = SecurityShield.scan(combined_surface)
+
+        ast_ok, ast_findings = SecurityShield.inspect_python_ast(proposal.synthesized_output)
+        existing_rules = {f.rule_id for f in findings}
+        for af in ast_findings:
+            if af.rule_id not in existing_rules:
+                findings.append(af)
 
         lower_out = proposal.synthesized_output.lower()
         for marker in self.HALLUCINATION_MARKERS:
@@ -43,7 +49,7 @@ class VeritasDuoVerifier:
         epistemic_uncertainty = round(1.0 - (proposal.confidence_score * verified_claims_ratio), 4)
 
         if passed_invariants:
-            notes = "All SAST, prompt-shield, and epistemic consistency invariants satisfied."
+            notes = "All SAST, AST, prompt-shield, and epistemic consistency invariants satisfied."
         else:
             notes = f"Adversarial verification flagged {len(findings)} security/logic anomaly(ies)."
 
@@ -55,4 +61,5 @@ class VeritasDuoVerifier:
             findings=findings,
             verified_claims_ratio=verified_claims_ratio,
             auditor_notes=notes,
+            ast_valid=ast_ok,
         )

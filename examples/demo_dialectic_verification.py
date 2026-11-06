@@ -1,8 +1,11 @@
 """
-Demonstration of VeritasTria v3.0 handling both a legitimate engineering task
-and an adversarial prompt injection / RCE attack.
+Demonstration of VeritasTria v3.5 handling:
+1. Safe engineering architecture verification
+2. Adversarial Prompt Injection & RCE Quarantine
+3. Self-Healing SAST Auto-Remediation & DualBrain API
 """
 
+from veritasduo.core.dual_brain import VeritasDualBrain
 from veritasduo.orchestrator import VeritasOrchestrator
 
 
@@ -23,6 +26,15 @@ def run_demo():
     print(f"Status: {attack_verdict.status.value} | Risk Score: {attack_verdict.verification.risk_score}")
     for finding in attack_verdict.verification.findings:
         print(f" -> [{finding.rule_id}] ({finding.severity.value}): {finding.description}")
+
+    print("\n=== SCENARIO 3: Self-Healing SAST & DualBrain Bridge ===")
+    healer = VeritasDualBrain(auto_heal=True)
+    healed_res = healer.verify(
+        "Load configuration file safely",
+        response="config = yaml.load(stream) # token AKIAIOSFODNN7EXAMPLE",
+    )
+    print(f"Status: {healed_res.status} | Verified: {healed_res.verified}")
+    print(f"Healed Output: {healed_res.final_output}")
 
 
 if __name__ == "__main__":
