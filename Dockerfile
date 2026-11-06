@@ -1,13 +1,24 @@
 FROM python:3.11-slim
 
+LABEL maintainer="allyxzs"
+LABEL description="VeritasTria v3.0 - Autonomous Dual-Core Verification & Security Agent"
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PYTHONPATH="/app"
+
 WORKDIR /app
 
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+COPY pyproject.toml requirements.txt README.md ./
+COPY veritasduo/ ./veritasduo/
+COPY prompts/ ./prompts/
+COPY examples/ ./examples/
+COPY tests/ ./tests/
 
-COPY . .
+RUN pip install --no-cache-dir --upgrade pip && \
+    pip install --no-cache-dir -e .
 
-EXPOSE 8080
+USER nobody
 
-ENTRYPOINT ["python", "main.py"]
+ENTRYPOINT ["veritas"]
 CMD ["--help"]

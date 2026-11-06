@@ -1,0 +1,49 @@
+name: VeritasDuo CI & Security Pipeline
+
+on:
+  push:
+    branches: [ "main", "master", "develop" ]
+  pull_request:
+    branches: [ "main", "master" ]
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-verify:
+    name: test-and-verify
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11"]
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: 'pip'
+
+      - name: Install Package & Dev Tools
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e .[dev]
+
+      - name: Static Analysis & Formatting Check (Ruff)
+        run: |
+          ruff check veritasduo tests examples
+
+      - name: SAST Security Audit (Bandit)
+        run: |
+          bandit -r veritasduo -ll -ii
+
+      - name: Execute Unit & Cryptographic Verification Suite
+        env:
+          PYTHONPATH: "."
+          VERITAS_ENV: "testing"
+          VERITAS_SECRET_KEY: "ci-ephemeral-hmac-key-for-testing-only"
+        run: |
+          pytest tests/ -v --cov=veritasduo --cov-report=term-missing

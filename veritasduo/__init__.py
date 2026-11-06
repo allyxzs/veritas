@@ -1,8 +1,25 @@
 """
-VeritasDuo v2.0 — Dual-Core Autonomous Verification, OSINT & Code Security Intelligence
-Upgraded evolution of the Veritas project.
+VeritasDuo / VeritasTria v3.0
+Dual-Core Verification, Adversarial Red-Teaming & Cryptographic Consensus Agent.
 """
 
-__version__ = "2.0.0"
-__codename__ = "Janus-Protocol"
-__author__ = "allyxzs"
+from veritasduo.models import (
+    AgentProposal,
+    ArbitrationVerdict,
+    SecurityFinding,
+    SeverityLevel,
+    VerdictStatus,
+    VerificationReport,
+)
+from veritasduo.orchestrator import VeritasOrchestrator
+
+__version__ = "3.0.0"
+__all__ = [
+    "AgentProposal",
+    "ArbitrationVerdict",
+    "SecurityFinding",
+    "SeverityLevel",
+    "VerdictStatus",
+    "VerificationReport",
+    "VeritasOrchestrator",
+]
