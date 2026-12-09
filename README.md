@@ -135,7 +135,7 @@ VERITAS_SECRET_KEY="sua-chave" veritas "..."   # assina os veredictos com HMAC
 - **`serve` e plugins da v2.0 não existem mais.** O `main.py` da 3.6 é stdlib e não sobe API FastAPI nem carrega plugins — documentado como removido, não fingido.
 - **SAST por regex + AST, sem taint tracking.** As regras SEC-* e o inspetor AST são heurísticas; não há análise de fluxo de dados nem rastreamento de contaminação.
 - **`veritasduo_ledger.db` commitado é lixo histórico.** SQLite parado de 2026-11-03 (2 linhas); nenhum código o lê ou escreve. O ledger real é o JSONL com cadeia de hash. O arquivo segue no repo por limitação do push por snapshot (sem deleções) e já está no `.gitignore`.
-- **CI da 3.6.0 ainda não rodou no GitHub Actions.** O workflow novo (matriz Python 3.11–3.13, ruff, bandit, pytest com coverage, smoke test da CLI) está preparado e será aplicado na publicação.
+- **CI da 3.6.0 verde no GitHub Actions** (execução nº 6, 09/12/2026): matriz Python 3.11–3.13, ruff, bandit, pytest com coverage e smoke test da CLI — todos com sucesso. O primeiro workflow aplicado falhou no Ruff (EXE001, shebang do `veritas-unus.py` sem bit executável após o push) e foi corrigido na mesma publicação.
 - **Docker não foi construído/rodado nesta versão.** O `Dockerfile` (python:3.11-slim) não foi alterado.
 
 ---
