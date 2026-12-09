@@ -1,6 +1,7 @@
 import os
 import tempfile
 import unittest
+
 from veritasduo.crypto import CryptoLedger
 from veritasduo.models import VerdictStatus
 from veritasduo.orchestrator import VeritasOrchestrator

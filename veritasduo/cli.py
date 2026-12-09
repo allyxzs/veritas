@@ -1,6 +1,7 @@
 import argparse
 import json
 import sys
+
 from veritasduo.orchestrator import VeritasOrchestrator
 from veritasduo.reporting import AuditDashboardGenerator
 
@@ -8,7 +9,7 @@ from veritasduo.reporting import AuditDashboardGenerator
 def render_verdict(verdict) -> None:
     border = "=" * 78
     print(border)
-    print("  VERITASTRIA v3.5 — DUAL-BRAIN VERIFICATION & CRYPTOGRAPHIC AUDIT LEDGER")
+    print("  VERITASTRIA v3.6 — DUAL-BRAIN VERIFICATION & CRYPTOGRAPHIC AUDIT LEDGER")
     print(border)
     print(f"  Task ID         : {verdict.task_id}")
     print(f"  Verdict Status  : [{verdict.status.value}] (Healed: {verdict.healed})")
@@ -34,7 +35,7 @@ def render_verdict(verdict) -> None:
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(
         prog="veritas",
-        description="VeritasTria v3.5 (Unus + Duo + DualBrain): Autonomous AI Verification & Security Agent",
+        description="VeritasTria v3.6 (Unus + Duo + DualBrain): Autonomous AI Verification & Security Agent",
     )
     parser.add_argument(
         "prompt",

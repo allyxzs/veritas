@@ -4,11 +4,11 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "veritasduo"
-version = "3.5.0"
-description = "VeritasTria v3.5 (Unus + Duo + Arbitrator + DualBrain): Autonomous Verification, Self-Healing SAST, Adversarial Red-Team & Cryptographic Audit Agent"
+version = "3.6.0"
+description = "VeritasTria v3.6 (Unus + Duo + Arbitrator + DualBrain): Autonomous Verification, Self-Healing SAST, Adversarial Red-Team & Cryptographic Audit Agent"
 readme = "README.md"
 license = {text = "MIT"}
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 authors = [
     {name = "allyxzs"}
 ]
@@ -36,3 +36,8 @@ pythonpath = ["."]
 [tool.ruff]
 line-length = 100
 target-version = "py311"
+
+[tool.ruff.lint.per-file-ignores]
+# veritas-unus.py é um artefato legado v0.1.0 congelado (script standalone
+# com seu próprio self-test); não modernizar seu estilo interno.
+"veritas-unus.py" = ["N999", "TRY004", "RUF012"]

@@ -1,4 +1,5 @@
 import unittest
+
 from veritasduo.core.dual_brain import VeritasDualBrain
 
 

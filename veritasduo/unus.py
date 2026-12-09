@@ -1,5 +1,5 @@
 import uuid
-from typing import List, Optional
+
 from veritasduo.models import AgentProposal
 
 
@@ -9,14 +9,14 @@ class VeritasUnus:
     Decomposes complex objectives, generates structured solutions, and extracts verifiable atomic claims.
     """
 
-    def __init__(self, model_name: str = "veritas-unus-v3.5-reasoning"):
+    def __init__(self, model_name: str = "veritas-unus-v3.6-reasoning"):
         self.model_name = model_name
 
-    def extract_atomic_claims(self, text: str) -> List[str]:
+    def extract_atomic_claims(self, text: str) -> list[str]:
         sentences = [s.strip() for s in text.replace("\n", ". ").split(".") if len(s.strip()) > 12]
         return sentences[:8] if sentences else ["Primary execution statement synthesized."]
 
-    def synthesize(self, prompt: str, context: Optional[dict] = None) -> AgentProposal:
+    def synthesize(self, prompt: str, context: dict | None = None) -> AgentProposal:
         task_id = f"vrt-{uuid.uuid4().hex[:10]}"
         clean_prompt = prompt.strip()
 

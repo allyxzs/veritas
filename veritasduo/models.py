@@ -1,7 +1,7 @@
 from dataclasses import asdict, dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from enum import Enum
-from typing import Any, Dict, List
+from typing import Any
 
 
 class VerdictStatus(str, Enum):
@@ -27,7 +27,7 @@ class SecurityFinding:
     evidence: str
     remediation: str
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         data = asdict(self)
         data["severity"] = self.severity.value
         return data
@@ -39,15 +39,15 @@ class AgentProposal:
     input_prompt: str
     synthesized_output: str
     confidence_score: float
-    reasoning_chain: List[str] = field(default_factory=list)
-    claims: List[str] = field(default_factory=list)
-    metadata: Dict[str, Any] = field(default_factory=dict)
+    reasoning_chain: list[str] = field(default_factory=list)
+    claims: list[str] = field(default_factory=list)
+    metadata: dict[str, Any] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
         if not (0.0 <= self.confidence_score <= 1.0):
             raise ValueError("confidence_score must be between 0.0 and 1.0")
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return asdict(self)
 
 
@@ -59,10 +59,10 @@ class VerificationReport:
     epistemic_uncertainty: float
     verified_claims_ratio: float
     auditor_notes: str
-    findings: List[SecurityFinding] = field(default_factory=list)
+    findings: list[SecurityFinding] = field(default_factory=list)
     ast_valid: bool = True
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         data = asdict(self)
         data["findings"] = [f.to_dict() for f in self.findings]
         return data
@@ -79,9 +79,9 @@ class ArbitrationVerdict:
     merkle_root: str
     hmac_signature: str
     healed: bool = False
-    timestamp: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    timestamp: str = field(default_factory=lambda: datetime.now(UTC).isoformat())
 
-    def model_dump(self) -> Dict[str, Any]:
+    def model_dump(self) -> dict[str, Any]:
         return {
             "task_id": self.task_id,
             "status": self.status.value,
@@ -95,5 +95,5 @@ class ArbitrationVerdict:
             "timestamp": self.timestamp,
         }
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return self.model_dump()

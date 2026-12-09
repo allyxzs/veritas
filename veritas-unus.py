@@ -23,11 +23,11 @@ import json
 import re
 import sys
 import unittest
+from collections.abc import Iterable
 from dataclasses import asdict, dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, Iterable
-
+from typing import Any
 
 AGENT_NAME = "veritas"
 VERSION = "0.1.0"
@@ -65,7 +65,7 @@ STATUS_LABELS = {
 
 
 def utc_now() -> str:
-    return datetime.now(timezone.utc).isoformat()
+    return datetime.now(UTC).isoformat()
 
 
 def safe_text(value: Any, default: str = "") -> str:
@@ -113,7 +113,7 @@ class Evidence:
     limitations: list[str] = field(default_factory=list)
 
     @classmethod
-    def from_dict(cls, item: dict[str, Any], index: int) -> "Evidence":
+    def from_dict(cls, item: dict[str, Any], index: int) -> Evidence:
         return cls(
             id=safe_text(item.get("id"), f"E{index:03d}"),
             source=safe_text(item.get("source")),
@@ -151,7 +151,7 @@ class Claim:
     evidence_refs: list[str] = field(default_factory=list)
 
     @classmethod
-    def from_dict(cls, item: dict[str, Any], index: int) -> "Claim":
+    def from_dict(cls, item: dict[str, Any], index: int) -> Claim:
         return cls(
             id=safe_text(item.get("id"), f"C{index:03d}"),
             text=safe_text(item.get("text")),
@@ -180,7 +180,7 @@ class InvestigationEngine:
     def audit(self, document: dict[str, Any]) -> dict[str, Any]:
         investigation_id = safe_text(
             document.get("investigation_id"),
-            f"VER-{datetime.now(timezone.utc).strftime('%Y%m%d-%H%M%S')}",
+            f"VER-{datetime.now(UTC).strftime('%Y%m%d-%H%M%S')}",
         )
         title = safe_text(document.get("title"), "Untitled investigation")
         objective = safe_text(document.get("objective"))

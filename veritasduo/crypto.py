@@ -2,7 +2,6 @@ import hashlib
 import hmac
 import json
 import os
-from typing import List, Optional
 
 
 class CryptoLedger:
@@ -16,7 +15,7 @@ class CryptoLedger:
         return hashlib.sha256(data.encode("utf-8")).hexdigest()
 
     @classmethod
-    def compute_merkle_root(cls, blocks: List[str]) -> str:
+    def compute_merkle_root(cls, blocks: list[str]) -> str:
         if not blocks:
             return cls.sha256("VERITAS_GENESIS_BLOCK")
         current_layer = [cls.sha256(b) for b in blocks]
@@ -31,12 +30,12 @@ class CryptoLedger:
         return current_layer[0]
 
     @classmethod
-    def sign_payload(cls, payload_dict: dict, secret_key: Optional[str] = None) -> str:
+    def sign_payload(cls, payload_dict: dict, secret_key: str | None = None) -> str:
         key = (secret_key or os.getenv("VERITAS_SECRET_KEY", "veritas-default-dev-key")).encode("utf-8")
         canonical_json = json.dumps(payload_dict, sort_keys=True, separators=(",", ":")).encode("utf-8")
         return hmac.new(key, canonical_json, hashlib.sha256).hexdigest()
 
     @classmethod
-    def verify_signature(cls, payload_dict: dict, signature: str, secret_key: Optional[str] = None) -> bool:
+    def verify_signature(cls, payload_dict: dict, signature: str, secret_key: str | None = None) -> bool:
         expected = cls.sign_payload(payload_dict, secret_key)
         return hmac.compare_digest(expected, signature)

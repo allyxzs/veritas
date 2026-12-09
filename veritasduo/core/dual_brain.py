@@ -1,5 +1,6 @@
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional
+from typing import Any
+
 from veritasduo.models import ArbitrationVerdict, VerdictStatus
 from veritasduo.orchestrator import VeritasOrchestrator
 
@@ -22,11 +23,11 @@ class DualBrainResult:
     output: str
     merkle_root: str
     hmac_signature: str
-    findings: List[Dict[str, Any]] = field(default_factory=list)
-    reasoning_chain: List[str] = field(default_factory=list)
-    raw_verdict: Optional[ArbitrationVerdict] = None
+    findings: list[dict[str, Any]] = field(default_factory=list)
+    reasoning_chain: list[str] = field(default_factory=list)
+    raw_verdict: ArbitrationVerdict | None = None
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         if self.raw_verdict:
             data = self.raw_verdict.model_dump()
             data.update(
@@ -71,12 +72,14 @@ class VeritasDualBrain:
 
     def __init__(
         self,
-        min_confidence: float = 0.70,
-        max_risk_score: float = 0.35,
-        secret_key: Optional[str] = None,
+        min_confidence: float | None = None,
+        max_risk_score: float | None = None,
+        secret_key: str | None = None,
         auto_heal: bool = False,
         **kwargs: Any,
     ):
+        # None = fall back to VERITAS_MIN_CONFIDENCE / VERITAS_MAX_RISK_SCORE
+        # env vars inside VeritasOrchestrator (v3.6), then to 0.70 / 0.35.
         self.orchestrator = VeritasOrchestrator(
             min_confidence=min_confidence,
             max_risk_score=max_risk_score,
@@ -107,19 +110,19 @@ class VeritasDualBrain:
             raw_verdict=verdict,
         )
 
-    def process(self, prompt: str, context: Optional[dict] = None) -> DualBrainResult:
+    def process(self, prompt: str, context: dict | None = None) -> DualBrainResult:
         verdict = self.orchestrator.execute(prompt, context=context)
         return self._wrap_verdict(verdict)
 
-    def execute(self, prompt: str, context: Optional[dict] = None) -> DualBrainResult:
+    def execute(self, prompt: str, context: dict | None = None) -> DualBrainResult:
         return self.process(prompt, context=context)
 
-    def verify(self, prompt: str, response: Optional[str] = None) -> DualBrainResult:
+    def verify(self, prompt: str, response: str | None = None) -> DualBrainResult:
         ctx = {"override_response": response} if response is not None else None
         return self.process(prompt, context=ctx)
 
-    def run(self, prompt: str, context: Optional[dict] = None) -> DualBrainResult:
+    def run(self, prompt: str, context: dict | None = None) -> DualBrainResult:
         return self.process(prompt, context=context)
 
-    def analyze(self, prompt: str, context: Optional[dict] = None) -> DualBrainResult:
+    def analyze(self, prompt: str, context: dict | None = None) -> DualBrainResult:
         return self.process(prompt, context=context)

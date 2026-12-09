@@ -2,6 +2,7 @@ import html
 import json
 import os
 from pathlib import Path
+
 from veritasduo.models import ArbitrationVerdict
 
 
@@ -73,7 +74,7 @@ class AuditDashboardGenerator:
 <body>
   <div class="card">
     <div style="display:flex;justify-content:space-between;align-items:center;">
-      <h1 style="margin:0;font-size:24px;">VeritasTria v3.5 — Cryptographic Verification Ledger</h1>
+      <h1 style="margin:0;font-size:24px;">VeritasTria v3.6 — Cryptographic Verification Ledger</h1>
       <span class="badge">{html.escape(verdict.status.value)}</span>
     </div>
     <p style="color:#94a3b8;margin-top:8px;">Task ID: <code>{html.escape(verdict.task_id)}</code> | Timestamp: {html.escape(verdict.timestamp)}</p>

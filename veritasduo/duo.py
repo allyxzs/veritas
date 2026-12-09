@@ -1,3 +1,5 @@
+from typing import ClassVar
+
 from veritasduo.models import AgentProposal, SecurityFinding, SeverityLevel, VerificationReport
 from veritasduo.security import SecurityShield
 
@@ -9,7 +11,7 @@ class VeritasDuoVerifier:
     logical contradictions, hallucination markers, and epistemic uncertainty.
     """
 
-    HALLUCINATION_MARKERS = [
+    HALLUCINATION_MARKERS: ClassVar[list[str]] = [
         "100% guaranteed",
         "impossible to fail",
         "no security risks exist",

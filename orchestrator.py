@@ -1,93 +1,9 @@
-from typing import Optional
-from veritasduo.crypto import CryptoLedger
-from veritasduo.duo import VeritasDuoVerifier
-from veritasduo.models import (
-    AgentProposal,
-    ArbitrationVerdict,
-    VerdictStatus,
-    VerificationReport,
-)
-from veritasduo.unus import VeritasUnus
+"""Legado v3.0 — reexporta o módulo real (veritasduo.orchestrator, v3.6).
 
+A cópia antiga não tinha auto-heal nem ledger. Não duplique o orquestrador:
+importe do pacote.
+"""
 
-class VeritasOrchestrator:
-    """
-    Core III: Veritas Arbitrator (The Synthesis & Byzantine Consensus Engine).
-    Coordinates Veritas Unus and Veritas Duo, computes consensus scores,
-    applies self-healing sanitization if needed, and seals the verdict in a Merkle Ledger.
-    """
+from veritasduo.orchestrator import VeritasOrchestrator
 
-    def __init__(
-        self,
-        min_confidence: float = 0.70,
-        max_risk_score: float = 0.35,
-        secret_key: Optional[str] = None,
-    ):
-        self.unus = VeritasUnus()
-        self.duo = VeritasDuoVerifier()
-        self.min_confidence = min_confidence
-        self.max_risk_score = max_risk_score
-        self.secret_key = secret_key
-
-    def compute_consensus(
-        self, proposal: AgentProposal, report: VerificationReport
-    ) -> float:
-        raw_score = (
-            (proposal.confidence_score * 0.45)
-            + ((1.0 - report.risk_score) * 0.40)
-            + (report.verified_claims_ratio * 0.15)
-        )
-        return round(max(0.0, min(1.0, raw_score)), 4)
-
-    def execute(self, prompt: str, context: Optional[dict] = None) -> ArbitrationVerdict:
-        proposal = self.unus.synthesize(prompt, context=context)
-        verification = self.duo.verify(proposal)
-        consensus_score = self.compute_consensus(proposal, verification)
-
-        if not verification.passed_invariants and verification.risk_score >= 0.75:
-            status = VerdictStatus.QUARANTINED
-            final_output = (
-                "[VERITAS QUARANTINE] Execution halted by Veritas Duo Adversarial Shield. "
-                f"Reason: {verification.auditor_notes}"
-            )
-        elif not verification.passed_invariants:
-            status = VerdictStatus.REJECTED
-            final_output = (
-                "[VERITAS REJECTED] Output failed verification invariants. "
-                f"Risk Score: {verification.risk_score}"
-            )
-        elif consensus_score < self.min_confidence:
-            status = VerdictStatus.CONDITIONAL
-            final_output = f"[CONDITIONAL VERIFICATION] {proposal.synthesized_output}"
-        else:
-            status = VerdictStatus.VERIFIED
-            final_output = proposal.synthesized_output
-
-        merkle_blocks = [
-            proposal.task_id,
-            proposal.input_prompt,
-            proposal.synthesized_output,
-            str(verification.risk_score),
-            status.value,
-        ] + proposal.reasoning_chain
-
-        merkle_root = CryptoLedger.compute_merkle_root(merkle_blocks)
-
-        signing_payload = {
-            "task_id": proposal.task_id,
-            "status": status.value,
-            "consensus_score": consensus_score,
-            "merkle_root": merkle_root,
-        }
-        hmac_sig = CryptoLedger.sign_payload(signing_payload, secret_key=self.secret_key)
-
-        return ArbitrationVerdict(
-            task_id=proposal.task_id,
-            status=status,
-            consensus_score=consensus_score,
-            final_output=final_output,
-            proposal=proposal,
-            verification=verification,
-            merkle_root=merkle_root,
-            hmac_signature=hmac_sig,
-        )
+__all__ = ["VeritasOrchestrator"]

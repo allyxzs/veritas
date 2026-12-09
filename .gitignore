@@ -27,6 +27,7 @@ venv/
 htmlcov/
 .ruff_cache/
 veritas_audit_ledger.json
+veritasduo_ledger.db
 reports_output/*.html
 reports_output/*.json
 !reports_output/.gitkeep
