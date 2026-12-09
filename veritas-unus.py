@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """
 VERITAS UNUS
 Independent technical investigation and evidence validation agent.
