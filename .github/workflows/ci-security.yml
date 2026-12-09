@@ -2,37 +2,48 @@ name: VeritasDuo CI & Security Pipeline
 
 on:
   push:
-    branches: [ "main", "master", "develop" ]
+    branches: [main]
   pull_request:
-    branches: [ "main", "master" ]
-
-permissions:
-  contents: read
+    branches: [main]
 
 jobs:
-  test-and-verify:
-    name: test-and-verify
+  ci:
+    name: Python ${{ matrix.python-version }} — tests, lint & security
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
 
     steps:
-      - name: Checkout Repository
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up Python 3.11
+      - name: Set up Python ${{ matrix.python-version }}
         uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
-          cache: "pip"
+          python-version: ${{ matrix.python-version }}
 
-      - name: Install Package & Dev Tools
+      - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
           pip install -e .[dev]
 
-      - name: Execute Unit, Dual-Brain & Cryptographic Verification Suite
-        env:
-          PYTHONPATH: "."
-          VERITAS_ENV: "testing"
-          VERITAS_SECRET_KEY: "ci-ephemeral-hmac-key-for-testing-only"
+      - name: Ruff (lint)
+        run: ruff check veritasduo main.py tests examples cli.py unus.py duo.py crypto.py models.py orchestrator.py security.py __init__.py veritas-unus.py
+
+      - name: Bandit (security scan — runtime code only; examples/ is intentionally vulnerable)
+        run: bandit -r veritasduo main.py -q
+
+      - name: Unit tests with coverage
+        run: pytest tests/ -q --cov=veritasduo --cov-report=term-missing
+
+      - name: CLI smoke test
         run: |
-          pytest tests/ -v --cov=veritasduo --cov-report=term-missing
+          veritas --help
+          veritas "smoke test" --json
+          python main.py --help
+          python main.py verify-claim "smoke test"
+          # o exemplo intencionalmente vulnerável DEVE falhar (exit 1) com os 4 achados
+          python main.py verify-code examples/target_audit.py && exit 1 || echo "verify-code falhou como esperado (exit 1)"
+          python main.py osint http://192.168.1.50/secure-login-update.tk && exit 1 || echo "osint HIGH como esperado (exit 1)"
